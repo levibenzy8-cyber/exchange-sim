@@ -1,19 +1,20 @@
 # exchange-sim: Design Doc
 
 ## 1. Question (write this in your own words)
-> Draft from the roadmap: *How much does inventory-aware quoting improve a market maker's risk-adjusted returns as the share of informed traders in the market rises?*
->
-> Levi's version: _TODO_
+How much does inventory-aware quoting improve a market maker's risk-adjusted returns as the share of informed traders in the market rises?
+
+> Practice: rewrite this in one sentence of your own words. You'll be asked it in interviews.
 
 ## 2. Background (2–3 sentences each, in your own words, after we cover them)
-- **Glosten & Milgrom (1985):** _TODO_
-- **Kyle (1985):** _TODO_
-- **Avellaneda & Stoikov (2008):** _TODO_
+- **Glosten & Milgrom (1985):** A market maker can't tell informed from uninformed traders. It loses to the informed ones, so it widens its spread and makes the money back from the uninformed. That's why spreads exist even with zero costs.
+- **Kyle (1985):** An informed trader spreads trades out and hides inside random noise-trader flow, so prices absorb the information gradually.
+- **Avellaneda & Stoikov (2008):** A market maker that dislikes holding inventory should quote around a *reservation price* that moves away from its position (long → quote lower) and set its spread from risk aversion, volatility and how fast fills drop off with distance.
 
 ## 3. Hypothesis
-> Draft: Avellaneda–Stoikov quoting beats fixed-spread quoting on Sharpe and max drawdown, and the gap widens as informed-trader share rises. Above some informed share, every strategy loses money.
->
-> Levi's version, with WHY: _TODO_
+1. Inventory-aware quoting beats fixed-spread quoting on Sharpe and max drawdown, and the gap widens as informed share rises. **Why:** informed trades push the bot's inventory the wrong way right before the price moves against it. Skewing quotes sheds that inventory faster.
+2. Above some informed share, every strategy loses money. **Why:** losses to informed traders grow linearly with their share, while spread income from noise traders shrinks.
+
+Result: (1) supported, (2) not reached up to 50% with these parameters. See README.
 
 ## 4. System design
 ```
@@ -46,11 +47,8 @@ Metrics: P&L, Sharpe, drawdown, inventory, fill rate
 
 **Out of scope for Level 1:** modify (can be done as cancel + new order, which loses time priority, and that's how real exchanges treat a size increase), stop orders, multiple symbols, networking.
 
-## 5. Experiments (Level 3–4, fill in later)
-Informed share ∈ {0, 5, 10, 20, 30}% × 3 strategies × 100 seeds → Sharpe with 95% CIs.
+## 5. Experiments
+Informed share ∈ {0, 5, 10, 20, 30, 50}% × 3 strategies × 100 seeds, 1,000 ticks each → Sharpe, P&L, drawdown, inventory with 95% CIs. Same seeds for every strategy (common random numbers). Strategies are tuned to the same 4¢ average spread so only the *shape* of quoting differs.
 
-## 6. Results
-_Fill in after experiments._
-
-## 7. Limitations and next steps
-_Fill in after experiments._
+## 6. Results and 7. Limitations
+See README.md.
